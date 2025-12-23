@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="pink">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gothwad Admin | V5</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- THEME VARIABLES --- */
+        :root {
+            /* Common Variables */
+            --radius: 16px;
+            --shadow: 0 10px 40px -10px rgba(0,0,0,0.5);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* 1. PINK THEME (DEFAULT) */
+        [data-theme="pink"] {
+            --bg-body: #0f0508;
+            --bg-card: rgba(30, 10, 20, 0.7);
+            --primary: #ec4899; /* Pink 500 */
+            --primary-glow: rgba(236, 72, 153, 0.4);
+            --text-main: #ffffff;
+            --text-muted: #fbcfe8;
+            --border: rgba(236, 72, 153, 0.2);
+            --input-bg: #1a0b12;
+            --gradient: radial-gradient(circle at 10% 20%, rgba(236, 72, 153, 0.1), transparent 40%), 
+                        radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.1), transparent 40%);
+        }
+
+        /* 2. LIGHT BLUE THEME */
+        [data-theme="blue"] {
+            --bg-body: #f0f9ff;
+            --bg-card: rgba(255, 255, 255, 0.8);
+            --primary: #0ea5e9; /* Sky 500 */
+            --primary-glow: rgba(14, 165, 233, 0.3);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #bae6fd;
+            --input-bg: #ffffff;
+            --gradient: radial-gradient(circle at 0% 0%, rgba(14, 165, 233, 0.1), transparent 50%);
+        }
+
+        /* 3. DARK THEME */
+        [data-theme="dark"] {
+            --bg-body: #050505;
+            --bg-card: rgba(20, 20, 20, 0.8);
+            --primary: #fbbf24; /* Gold */
+            --primary-glow: rgba(251, 191, 36, 0.2);
+            --text-main: #ffffff;
+            --text-muted: #a3a3a3;
+            --border: rgba(255, 255, 255, 0.1);
+            --input-bg: #000000;
+            --gradient: none;
+        }
+
+        /* 4. LIGHT SIMPLE */
+        [data-theme="light"] {
+            --bg-body: #ffffff;
+            --bg-card: #f8fafc;
+            --primary: #2563eb; /* Blue */
+            --primary-glow: rgba(37, 99, 235, 0.2);
+            --text-main: #1e293b;
+            --text-muted: #94a3b8;
+            --border: #e2e8f0;
+            --input-bg: #ffffff;
+            --gradient: none;
+        }
+
+        /* --- GLOBAL STYLES --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', sans-serif; }
+        
+        body { 
+            background-color: var(--bg-body); 
+            background-image: var(--gradient);
+            background-attachment: fixed;
+            color: var(--text-main); 
+            font-size: 14px; 
+            min-height: 100vh;
+            transition: var(--transition);
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+        /* --- LAYOUT --- */
+        #dashboard-container { display: none; max-width: 1400px; margin: 0 auto; padding: 20px; }
+        
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            background: var(--bg-card); backdrop-filter: blur(20px);
+            padding: 1.5rem; border-radius: var(--radius); border: 1px solid var(--border);
+            margin-bottom: 25px; box-shadow: var(--shadow);
+        }
+        .brand { font-size: 1.6rem; font-weight: 800; display: flex; gap: 10px; align-items: center; letter-spacing: -0.5px; }
+        .brand i { color: var(--primary); filter: drop-shadow(0 0 15px var(--primary)); }
+
+        /* --- NAVIGATION --- */
+        .tabs { 
+            display: flex; gap: 10px; margin-bottom: 25px; overflow-x: auto; padding: 10px;
+            background: var(--bg-card); border-radius: 20px; border: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+        }
+        .tab-btn {
+            background: transparent; border: 1px solid transparent; color: var(--text-muted);
+            padding: 10px 20px; border-radius: 12px; cursor: pointer; white-space: nowrap; 
+            font-weight: 600; transition: var(--transition); display: flex; align-items: center; gap: 8px;
+        }
+        .tab-btn:hover { background: var(--border); color: var(--text-main); }
+        .tab-btn.active { 
+            background: var(--primary); color: #fff; box-shadow: 0 5px 20px var(--primary-glow);
+        }
+        .badge { background: #ef4444; color: white; padding: 2px 6px; border-radius: 50%; font-size: 0.7rem; }
+
+        /* --- SECTIONS & CARDS --- */
+        .section { display: none; animation: fadeIn 0.4s ease; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .form-box { 
+            background: var(--bg-card); padding: 30px; border-radius: var(--radius); 
+            border: 1px solid var(--border); margin-bottom: 20px; box-shadow: var(--shadow);
+            backdrop-filter: blur(20px);
+        }
+
+        h3 { margin-bottom: 20px; font-weight: 700; color: var(--text-main); }
+
+        /* --- INPUTS --- */
+        .input-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; color: var(--text-muted); font-weight: 500; }
+        input, select, textarea {
+            width: 100%; padding: 14px; background: var(--input-bg); border: 1px solid var(--border);
+            color: var(--text-main); border-radius: 12px; outline: none; transition: var(--transition);
+            font-size: 1rem;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+        textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
+
+        /* --- BUTTONS --- */
+        .btn {
+            width: 100%; padding: 14px; background: var(--primary); color: #fff;
+            border: none; border-radius: 12px; font-weight: 700; cursor: pointer; font-size: 1rem;
+            transition: var(--transition); box-shadow: 0 5px 15px var(--primary-glow);
+        }
+        .btn:hover { transform: translateY(-2px); opacity: 0.9; }
+        .btn-sm { width: auto; padding: 8px 16px; font-size: 0.9rem; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); box-shadow: none; }
+        .btn-outline:hover { background: var(--border); }
+        .btn-del { background: #ef4444; box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3); }
+
+        /* --- STORY LIST --- */
+        .story-item {
+            display: flex; gap: 15px; background: var(--input-bg); padding: 15px;
+            border-radius: 12px; border: 1px solid var(--border); margin-bottom: 15px; align-items: center;
+            transition: var(--transition);
+        }
+        .story-item:hover { border-color: var(--primary); transform: translateX(5px); }
+        .story-thumb { width: 60px; height: 60px; border-radius: 12px; object-fit: cover; }
+        .story-info { flex: 1; min-width: 0; }
+        .story-actions { display: flex; gap: 10px; }
+
+        /* --- THEME SWITCHER UI --- */
+        .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+        .theme-option {
+            padding: 15px; border-radius: 12px; border: 2px solid var(--border); cursor: pointer;
+            text-align: center; font-weight: 600; background: var(--input-bg); transition: var(--transition);
+        }
+        .theme-option:hover, .theme-option.active { border-color: var(--primary); background: var(--primary-glow); }
+
+        /* --- LOGIN --- */
+        #login-view { display: flex; height: 100vh; align-items: center; justify-content: center; padding: 20px; }
+        .login-card {
+            background: var(--bg-card); padding: 40px; border-radius: 24px; border: 1px solid var(--border);
+            width: 100%; max-width: 400px; text-align: center; box-shadow: var(--shadow); backdrop-filter: blur(20px);
+        }
+
+        /* --- UTILS --- */
+        #loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 9999; display: none;
+            justify-content: center; align-items: center; backdrop-filter: blur(5px);
+        }
+        .spinner {
+            width: 50px; height: 50px; border: 4px solid var(--border);
+            border-top: 4px solid var(--primary); border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        #toast {
+            visibility: hidden; min-width: 280px; background: var(--bg-card); border: 1px solid var(--primary);
+            color: var(--text-main); text-align: center; border-radius: 12px; padding: 16px; position: fixed;
+            bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 1000; box-shadow: var(--shadow);
+        }
+        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+
+        /* Toggle */
+        .toggle-switch { position: relative; display: inline-block; width: 50px; height: 26px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: var(--input-bg); border: 1px solid var(--border); transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: var(--text-muted); transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary); border-color: var(--primary); }
+        input:checked + .slider:before { transform: translateX(24px); background-color: #fff; }
+
+    </style>
+</head>
+<body>
+
+    <!-- Loader -->
+    <div id="loader"><div class="spinner"></div></div>
+    <div id="toast">Notification</div>
+
+    <!-- Login -->
+    <div id="login-view">
+        <div class="login-card">
+            <h2 style="color:var(--primary); margin-bottom:10px;">Gothwad Admin</h2>
+            <p style="color:var(--text-muted); margin-bottom:30px;">Secure Access V5</p>
+            <div class="input-group"><input type="email" id="l-email" placeholder="Admin Email"></div>
+            <div class="input-group"><input type="password" id="l-pass" placeholder="Password"></div>
+            <button class="btn" onclick="handleAuth()" id="auth-btn-text">Enter System</button>
+            <div style="margin-top:20px; font-size:0.9rem; color:var(--primary); cursor:pointer;" onclick="toggleAuthMode()" id="auth-toggle-text">Register New Admin</div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dash-view">
+        <header>
+            <div class="brand"><i class="fa-solid fa-gamepad"></i> GOTHWAD PRO</div>
+            <div style="display:flex; gap:10px;">
+                <button onclick="showSection('profile')" class="btn btn-sm btn-outline"><i class="fa-solid fa-user"></i></button>
+                <button onclick="logout()" class="btn btn-sm btn-del"><i class="fa-solid fa-power-off"></i></button>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showSection('list')"><i class="fa-solid fa-list"></i> Stories</button>
+            <button class="tab-btn" onclick="showSection('requests')"><i class="fa-solid fa-inbox"></i> Requests <span id="req-count"></span></button>
+            <button class="tab-btn" onclick="showSection('add')"><i class="fa-solid fa-pen-nib"></i> Write</button>
+            <button class="tab-btn" onclick="showSection('notify')"><i class="fa-solid fa-bell"></i> Notify</button>
+            <button class="tab-btn" onclick="showSection('ads')"><i class="fa-solid fa-coins"></i> Ads</button>
+            <button class="tab-btn" onclick="showSection('tools')"><i class="fa-solid fa-toolbox"></i> Tools</button>
+            <button class="tab-btn" onclick="showSection('settings')"><i class="fa-solid fa-gear"></i> Settings</button>
+        </div>
+
+        <!-- 1. Stories List -->
+        <div id="list" class="section active">
+            <div class="form-box">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                    <h3>All Stories</h3>
+                    <input type="text" id="search-in" placeholder="Search..." style="width:200px; padding:10px;" oninput="searchData()">
+                </div>
+                <div id="story-list">
+                    <p style="text-align:center; padding:20px; color:var(--text-muted);">Loading...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Requests -->
+        <div id="requests" class="section">
+            <div class="form-box">
+                <h3>Pending Approvals</h3>
+                <div id="request-list"></div>
+            </div>
+        </div>
+
+        <!-- 3. Add Story -->
+        <div id="add" class="section">
+            <div class="form-box">
+                <h3 id="form-title">Create Story</h3>
+                <input type="hidden" id="edit-id">
+                
+                <div class="input-group"><label>Title</label><input type="text" id="s-title"></div>
+                
+                <div style="display:flex; gap:15px;">
+                    <div class="input-group" style="flex:1"><label>Category</label>
+                        <select id="s-cat">
+                            <option>Horror</option><option>Love</option><option>Motivation</option><option>Mystery</option><option>Kids</option>
+                        </select>
+                    </div>
+                    <div class="input-group" style="flex:1"><label>Tags</label><input type="text" id="s-tags"></div>
+                </div>
+
+                <div class="input-group"><label>Image URL</label><input type="url" id="s-img"></div>
+                
+                <div class="input-group">
+                    <label style="display:flex; justify-content:space-between;">
+                        <span>Featured?</span>
+                        <label class="toggle-switch"><input type="checkbox" id="s-featured"><span class="slider"></span></label>
+                    </label>
+                </div>
+
+                <div class="input-group">
+                    <label>Content (Text)</label>
+                    <textarea id="s-content"></textarea>
+                    <small style="color:var(--text-muted)">Words: <span id="word-count">0</span></small>
+                </div>
+
+                <div style="display:flex; gap:10px;">
+                    <button class="btn" onclick="submitStory()">Publish</button>
+                    <button class="btn btn-outline" style="display:none" id="cancel-btn" onclick="resetForm()">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Notifications -->
+        <div id="notify" class="section">
+            <div class="form-box">
+                <h3>Push Notification</h3>
+                <div class="input-group"><label>Title</label><input type="text" id="n-title"></div>
+                <div class="input-group"><label>Message</label><textarea id="n-msg" style="min-height:80px"></textarea></div>
+                <button class="btn" onclick="sendNotif()">Send Blast</button>
+            </div>
+        </div>
+
+        <!-- 5. Ads -->
+        <div id="ads" class="section">
+            <div class="form-box">
+                <h3>Monetization (AdMob)</h3>
+                <div class="input-group"><label>App ID</label><input type="text" id="ad-app"></div>
+                <div class="input-group"><label>Banner Unit ID</label><input type="text" id="ad-banner"></div>
+                <div class="input-group"><label>Interstitial Unit ID</label><input type="text" id="ad-inter"></div>
+                <button class="btn" onclick="saveAds()">Update IDs</button>
+            </div>
+        </div>
+
+        <!-- 6. Tools -->
+        <div id="tools" class="section">
+            <div class="form-box">
+                <h3>Admin Tools</h3>
+                <div style="display:flex; gap:10px; margin-bottom:20px;">
+                    <button class="btn btn-outline" onclick="exportData()"><i class="fa-solid fa-download"></i> Backup JSON</button>
+                    <button class="btn btn-outline" onclick="location.reload()"><i class="fa-solid fa-rotate"></i> Reload App</button>
+                </div>
+                <h4>Quick Notes</h4>
+                <div class="input-group"><input type="text" id="todo-in" placeholder="Type & Enter..." onkeypress="if(event.key==='Enter') addTodo()"></div>
+                <div id="todo-list"></div>
+            </div>
+        </div>
+
+        <!-- 7. Settings (THEME SWITCHER) -->
+        <div id="settings" class="section">
+            <div class="form-box">
+                <h3>Appearance</h3>
+                <label>Select Theme</label>
+                <div class="theme-grid">
+                    <div class="theme-option" onclick="setTheme('pink')">🩷 Pink Neon (Default)</div>
+                    <div class="theme-option" onclick="setTheme('blue')">💙 Light Blue</div>
+                    <div class="theme-option" onclick="setTheme('dark')">🖤 Dark Night</div>
+                    <div class="theme-option" onclick="setTheme('light')">🤍 Clean Light</div>
+                </div>
+            </div>
+
+            <div class="form-box">
+                <h3>System Config</h3>
+                <div class="input-group"><label>App Name</label><input type="text" id="set-name"></div>
+                <div class="input-group"><label>Privacy Policy URL</label><input type="url" id="set-policy"></div>
+                <div class="input-group">
+                    <label style="display:flex; justify-content:space-between;">
+                        <span style="color:#ef4444">Maintenance Mode</span>
+                        <label class="toggle-switch"><input type="checkbox" id="set-maint"><span class="slider"></span></label>
+                    </label>
+                </div>
+                <button class="btn" onclick="saveConfig()">Save Settings</button>
+            </div>
+        </div>
+
+        <!-- 8. Profile -->
+        <div id="profile" class="section">
+            <div class="form-box" style="text-align:center;">
+                <div style="width:100px; height:100px; border-radius:50%; background:var(--input-bg); border:2px solid var(--primary); margin:0 auto 20px; display:flex; align-items:center; justify-content:center; font-size:3rem; color:var(--primary);">A</div>
+                <h2 id="p-email">Admin</h2>
+                <p style="color:var(--text-muted)">Super User</p>
+                <br>
+                <button class="btn btn-del" style="width:200px" onclick="logout()">Sign Out</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getDatabase, ref, push, onValue, update, remove, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        // FIREBASE CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyC4WFTTjd7NuUWJpB4eIs0gJ36AGY630UY",
+            authDomain: "others-fbbac.firebaseapp.com",
+            databaseURL: "https://others-fbbac-default-rtdb.firebaseio.com",
+            projectId: "others-fbbac",
+            storageBucket: "others-fbbac.firebasestorage.app",
+            messagingSenderId: "80323752366",
+            appId: "1:80323752366:web:da1e409a60f17d4522183f",
+            measurementId: "G-K9GNMY84XE"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        // --- EXPORTS ---
+        window.handleAuth = handleAuth; window.toggleAuthMode = toggleAuthMode; window.logout = logout;
+        window.showSection = showSection; window.submitStory = submitStory; window.deleteStory = deleteStory;
+        window.editStory = editStory; window.resetForm = resetForm; window.saveConfig = saveConfig; window.saveAds = saveAds;
+        window.sendNotif = sendNotif; window.approveReq = approveReq; window.rejectReq = rejectReq;
+        window.setTheme = setTheme; window.searchData = searchData; window.exportData = exportData; window.addTodo = addTodo;
+
+        // --- STATE ---
+        let isLogin = true;
+        let cachedStories = [];
+
+        // --- INIT THEME ---
+        const savedTheme = localStorage.getItem('adminTheme') || 'pink';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+
+        // --- AUTH ---
+        onAuthStateChanged(auth, u => {
+            if(u) {
+                document.getElementById('login-view').style.display = 'none';
+                document.getElementById('dash-view').style.display = 'block';
+                document.getElementById('p-email').innerText = u.email;
+                loadData();
+            } else {
+                document.getElementById('login-view').style.display = 'flex';
+                document.getElementById('dash-view').style.display = 'none';
+            }
+        });
+
+        function toggleAuthMode() {
+            isLogin = !isLogin;
+            document.getElementById('auth-btn-text').innerText = isLogin ? "Enter System" : "Register Admin";
+            document.getElementById('auth-toggle-text').innerText = isLogin ? "Register New Admin" : "Back to Login";
+        }
+
+        async function handleAuth() {
+            const e = document.getElementById('l-email').value;
+            const p = document.getElementById('l-pass').value;
+            if(!e || !p) return toast("Missing credentials");
+            loader(true);
+            try {
+                if(isLogin) await signInWithEmailAndPassword(auth, e, p);
+                else await createUserWithEmailAndPassword(auth, e, p);
+                toast("Success!");
+            } catch(err) { toast(err.message); }
+            loader(false);
+        }
+        function logout() { signOut(auth); }
+
+        // --- DATA LOAD ---
+        function loadData() {
+            loadStories(); loadRequests(); loadSettings(); loadAds();
+        }
+
+        // 1. Stories
+        function submitStory() {
+            const id = document.getElementById('edit-id').value;
+            const title = document.getElementById('s-title').value;
+            const content = document.getElementById('s-content').value;
+            if(!title || !content) return toast("Title & Content required");
+
+            const data = {
+                title, content, 
+                category: document.getElementById('s-cat').value,
+                cover: document.getElementById('s-img').value,
+                tags: document.getElementById('s-tags').value,
+                isFeatured: document.getElementById('s-featured').checked,
+                timestamp: Date.now()
+            };
+
+            loader(true);
+            const refPath = id ? 'stories/'+id : 'stories';
+            const action = id ? update(ref(db, refPath), data) : push(ref(db, refPath), data);
+            
+            action.then(() => {
+                loader(false); toast(id ? "Updated" : "Published");
+                resetForm(); showSection('list');
+            });
+        }
+
+        function loadStories() {
+            onValue(ref(db, 'stories'), snap => {
+                const list = document.getElementById('story-list');
+                const d = snap.val();
+                list.innerHTML = ""; cachedStories = [];
+                
+                if(!d) { list.innerHTML="<p style='text-align:center; color:var(--text-muted)'>No stories.</p>"; return; }
+
+                Object.entries(d).reverse().forEach(([k,v]) => {
+                    v.id = k; cachedStories.push(v);
+                    renderStoryItem(list, v);
+                });
+            });
+        }
+
+        function renderStoryItem(container, v) {
+            container.innerHTML += `
+                <div class="story-item">
+                    <img src="${v.cover||'https://via.placeholder.com/50'}" class="story-thumb">
+                    <div class="story-info">
+                        <div style="font-weight:700; font-size:1.1rem">${v.title}</div>
+                        <div style="color:var(--text-muted); font-size:0.8rem">${v.category} • ${new Date(v.timestamp).toLocaleDateString()}</div>
+                    </div>
+                    <div class="story-actions">
+                        <button class="btn btn-sm btn-outline" onclick="editStory('${v.id}')"><i class="fa-solid fa-pen"></i></button>
+                        <button class="btn btn-sm btn-del" onclick="deleteStory('${v.id}')"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>`;
+        }
+
+        function deleteStory(id) { if(confirm("Delete?")) remove(ref(db, 'stories/'+id)); }
+        
+        function editStory(id) {
+            const d = cachedStories.find(x => x.id === id);
+            if(!d) return;
+            document.getElementById('edit-id').value = id;
+            document.getElementById('s-title').value = d.title;
+            document.getElementById('s-content').value = d.content;
+            document.getElementById('s-cat').value = d.category;
+            document.getElementById('s-img').value = d.cover;
+            document.getElementById('s-tags').value = d.tags || "";
+            document.getElementById('s-featured').checked = d.isFeatured || false;
+            document.getElementById('form-title').innerText = "Edit Story";
+            document.getElementById('cancel-btn').style.display = "block";
+            showSection('add');
+        }
+
+        function resetForm() {
+            document.getElementById('edit-id').value = "";
+            document.getElementById('s-title').value = "";
+            document.getElementById('s-content').value = "";
+            document.getElementById('form-title').innerText = "Create Story";
+            document.getElementById('cancel-btn').style.display = "none";
+        }
+
+        // 2. Requests
+        function loadRequests() {
+            onValue(ref(db, 'story_requests'), snap => {
+                const list = document.getElementById('request-list');
+                const badge = document.getElementById('req-count');
+                const d = snap.val();
+                list.innerHTML = "";
+                if(!d) { badge.innerText=""; list.innerHTML="<p style='text-align:center;color:var(--text-muted)'>No pending requests.</p>"; return; }
+                
+                let c = 0;
+                Object.entries(d).forEach(([k,v]) => {
+                    c++;
+                    list.innerHTML += `
+                        <div class="story-item" style="border-color:var(--primary)">
+                            <div class="story-info">
+                                <b>${v.title}</b><br><small style="color:var(--primary)">${v.userEmail}</small>
+                            </div>
+                            <div class="story-actions">
+                                <button class="btn btn-sm" onclick="approveReq('${k}')">✔</button>
+                                <button class="btn btn-sm btn-del" onclick="rejectReq('${k}')">✖</button>
+                            </div>
+                        </div>`;
+                });
+                badge.innerHTML = `<span class="badge">${c}</span>`;
+            });
+        }
+        function approveReq(id) {
+            get(ref(db, 'story_requests/'+id)).then(snap => {
+                const d = snap.val();
+                push(ref(db, 'stories'), {...d, timestamp: Date.now()}).then(()=>{ remove(ref(db, 'story_requests/'+id)); toast("Approved!"); });
+            });
+        }
+        function rejectReq(id) { if(confirm("Reject?")) remove(ref(db, 'story_requests/'+id)); }
+
+        // 3. Settings & Ads
+        function loadSettings() {
+            onValue(ref(db, 'appSettings'), snap => {
+                const d = snap.val();
+                if(d) {
+                    document.getElementById('set-name').value = d.appName || "";
+                    document.getElementById('set-policy').value = d.privacyPolicy || "";
+                    document.getElementById('set-maint').checked = d.maintenance || false;
+                }
+            });
+        }
+        function saveConfig() {
+            update(ref(db, 'appSettings'), {
+                appName: document.getElementById('set-name').value,
+                privacyPolicy: document.getElementById('set-policy').value,
+                maintenance: document.getElementById('set-maint').checked
+            }).then(()=>toast("Settings Saved"));
+        }
+
+        function loadAds() {
+            onValue(ref(db, 'ads'), snap => {
+                const d = snap.val();
+                if(d) {
+                    document.getElementById('ad-app').value = d.appId || "";
+                    document.getElementById('ad-banner').value = d.bannerId || "";
+                    document.getElementById('ad-inter').value = d.interId || "";
+                }
+            });
+        }
+        function saveAds() {
+            update(ref(db, 'ads'), {
+                appId: document.getElementById('ad-app').value,
+                bannerId: document.getElementById('ad-banner').value,
+                interId: document.getElementById('ad-inter').value
+            }).then(()=>toast("Ads Updated"));
+        }
+
+        // Utils & Features
+        function sendNotif() {
+            const t = document.getElementById('n-title').value;
+            const m = document.getElementById('n-msg').value;
+            if(t) push(ref(db, 'notifications'), { title:t, message:m, date:Date.now() }).then(()=>toast("Sent!"));
+        }
+
+        function searchData() {
+            const v = document.getElementById('search-in').value.toLowerCase();
+            const list = document.getElementById('story-list');
+            list.innerHTML = "";
+            const res = cachedStories.filter(s => s.title.toLowerCase().includes(v));
+            res.forEach(item => renderStoryItem(list, item));
+        }
+
+        function setTheme(name) {
+            document.documentElement.setAttribute('data-theme', name);
+            localStorage.setItem('adminTheme', name);
+            toast("Theme set to " + name);
+        }
+
+        function addTodo() {
+            const v = document.getElementById('todo-in').value;
+            if(v) {
+                const d = document.createElement('div');
+                d.innerHTML = `• ${v} <span style="cursor:pointer;color:#ef4444" onclick="this.parentElement.remove()">x</span>`;
+                document.getElementById('todo-list').appendChild(d);
+                document.getElementById('todo-in').value = "";
+            }
+        }
+
+        function exportData() {
+            get(ref(db)).then(snap => {
+                const a = document.createElement('a');
+                a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(snap.val()));
+                a.download = "backup.json"; a.click();
+            });
+        }
+
+        function showSection(id) {
+            document.querySelectorAll('.section').forEach(e => e.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(e => e.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            const map = {'list':0, 'requests':1, 'add':2, 'notify':3, 'ads':4, 'tools':5, 'settings':6};
+            if(map[id] !== undefined) document.querySelectorAll('.tab-btn')[map[id]].classList.add('active');
+        }
+
+        document.getElementById('s-content').addEventListener('input', function() {
+            document.getElementById('word-count').innerText = this.value.trim().split(/\s+/).length || 0;
+        });
+
+        function loader(s) { document.getElementById('loader').style.display = s ? 'flex' : 'none'; }
+        function toast(m) {
+            const t = document.getElementById('toast');
+            t.innerText = m; t.className = "show"; setTimeout(() => t.className = "", 3000);
+        }
+
+    </script>
+</body>
+</html>
